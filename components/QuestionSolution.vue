@@ -43,8 +43,14 @@ const review = computed(() => daypoReview(props.question, daypo.value))
     <div v-if="review" class="banner review-notice" :class="review.status">
       <strong class="review-heading">{{ t(review.status === 'questionable' ? 'Clave Daypo cuestionable' : 'Respuesta con matices') }}</strong>
       <p class="review-key"><strong>{{ t('Puntúa según Daypo') }}</strong> · {{ daypo.letters }}) {{ daypo.answers[0] }}</p>
+      <div v-if="review.status === 'questionable'" class="technical-choice" lang="es">
+        <strong>Recomendación basada en la documentación de Salesforce</strong>
+        <p v-if="review.recommendedAnswer"><b v-if="review.recommendedLetter">{{ review.recommendedLetter }}) </b>{{ review.recommendedAnswer }}</p>
+        <p v-else>Ninguna opción cubre todo el requisito.</p>
+      </div>
       <p lang="es">{{ review.explanation }}</p>
       <a :href="review.sourceUrl" target="_blank" rel="noopener noreferrer" lang="es">{{ review.sourceTitle }}</a>
+      <a v-if="review.additionalSource" :href="review.additionalSource.url" target="_blank" rel="noopener noreferrer" lang="es">{{ review.additionalSource.title }}</a>
     </div>
     <div v-else class="banner success solution-text">
       <strong>{{ t('Respuesta según Daypo:') }}</strong>
@@ -87,5 +93,10 @@ const review = computed(() => daypoReview(props.question, daypo.value))
   border-color: #8c6915;
 }
 .review-notice p { margin: 0; }
+.technical-choice {
+  border-top: 1px solid #d5afa1;
+  padding-top: .75rem;
+}
+.technical-choice p { margin-top: .35rem; }
 .review-notice a { width: fit-content; text-decoration: underline; }
 </style>

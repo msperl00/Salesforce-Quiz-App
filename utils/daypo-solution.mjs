@@ -6,7 +6,11 @@ export function daypoReview(question, solution) {
   if (!solution?.consistent || solution.answers.length !== 1) return null
   const ref = question.note.match(/^(?:Origen: Daypo · |Referencia Daypo: )(P\d{3})$/m)?.[1]
   const review = reviews[ref]
-  return review && review.answer === solution.answers[0] ? review : null
+  if (!review || review.answer !== solution.answers[0]) return null
+  if (!review.recommendedAnswer) return review
+  const index = question.answers.findIndex(answer => answer.text === review.recommendedAnswer)
+  const recommendedLetter = index < 0 ? '' : String.fromCharCode(65 + index)
+  return { ...review, recommendedLetter }
 }
 
 export function daypoSolution(question) {

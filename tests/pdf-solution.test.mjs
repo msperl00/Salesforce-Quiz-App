@@ -90,11 +90,15 @@ test('Daypo explanations are separate from the source key and preserve multiple 
 test('a Daypo review follows the scored answer across set orderings and excludes different variants', () => {
   const tree = { id: 8, text: 'SObject Tree', isCorrect: true }
   const batch = { id: 9, text: 'Batch', isCorrect: false }
-  const original = { note: 'Origen: Daypo · P008\nClave Daypo: B.', answers: [batch, tree] }
-  const copy = { note: 'Referencia Daypo: P008\nClave Daypo: A.', answers: [tree, batch] }
+  const composite = { id: 10, text: 'Composite', isCorrect: false }
+  const original = { note: 'Origen: Daypo · P008\nClave Daypo: B.', answers: [batch, tree, composite] }
+  const copy = { note: 'Referencia Daypo: P008\nClave Daypo: A.', answers: [tree, composite, batch] }
   const review = q => daypoReview(q, daypoSolution(q))
   assert.equal(review(original)?.status, 'questionable')
-  assert.deepEqual(review(copy), review(original))
+  assert.equal(review(original).recommendedLetter, 'C')
+  assert.equal(review(copy).recommendedLetter, 'B')
+  assert.equal(review(copy).recommendedAnswer, 'Composite')
+  assert.equal(evaluateSelection(copy, [composite.id]), 'incorrect')
   assert.equal(evaluateSelection(copy, [tree.id]), 'correct')
   assert.equal(evaluateSelection(copy, [batch.id]), 'incorrect')
   assert.equal(review({ ...copy, answers: original.answers }), null)

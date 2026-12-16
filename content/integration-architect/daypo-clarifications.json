@@ -2,9 +2,14 @@
   "P002": {
     "status": "questionable",
     "answer": "Create a platform event in Salesforce via Remote Call-In and use the empAPI in the Lightning UI to serve 3,000 concurrent users when responses are received by Mule.",
-    "explanation": "Recibir el resultado por evento permite al agente seguir trabajando mientras se consulta la elegibilidad. El problema son los 3.000 agentes. Cada usuario de empAPI consume una conexión y las asignaciones estándar son de 1.000 o 2.000, según la edición. Consultar el estado por identificador sería viable si el ESB devuelve ese identificador antes del corte de 9 segundos.",
+    "explanation": "El ESB debe aceptar la solicitud y devolver un identificador antes del corte de 9 segundos. El botón permite consultar el resultado cuando termine el proceso de hasta 90 segundos. La propuesta de Daypo exige 3.000 conexiones empAPI simultáneas, por encima de las 1.000 de Enterprise y las 2.000 de Performance y Unlimited.",
     "sourceTitle": "Conexiones simultáneas de Platform Events",
-    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-limits-common.html"
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-limits-common.html",
+    "recommendedAnswer": "Implement a \"Check Update\" button that passes a requestID received from ESB (user action needed).",
+    "additionalSource": {
+      "title": "Patrones de integración asíncrona",
+      "url": "https://architect.salesforce.com/docs/architect/fundamentals/guide/integration-patterns.html"
+    }
   },
   "P003": {
     "status": "conditional",
@@ -16,16 +21,22 @@
   "P007": {
     "status": "questionable",
     "answer": "The mobile device makes a REST API inbound call.",
-    "explanation": "Una llamada REST entrante va en la dirección adecuada para guardar las coordenadas del móvil. El obstáculo es el permiso del usuario. La API estándar respeta el campo de solo lectura y rechazará la escritura. Hace falta una operación autorizada específicamente para actualizar la ubicación.",
+    "explanation": "Un servicio Apex REST permite limitar la operación a guardar las coordenadas del usuario autorizado. Con la API REST estándar, ese usuario solo puede leer el campo. Desde la versión 67.0, Apex también aplica por defecto los permisos del usuario. La opción exige diseñar y autorizar expresamente esa escritura.",
     "sourceTitle": "Permisos en Apex REST",
-    "sourceUrl": "https://developer.salesforce.com/blogs/2026/06/the-salesforce-developers-guide-to-the-summer-26-release"
+    "sourceUrl": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/api/apex_rest_exposing_data.htm",
+    "recommendedAnswer": "The mobile device makes a REST Apex inbound call."
   },
   "P008": {
     "status": "questionable",
     "answer": "SObject Tree",
-    "explanation": "La cifra de 200 registros encaja con sObject Tree, pero ese recurso sirve para crear registros. El enunciado pide actualizar registros existentes. Para eso se usa PATCH con sObject Collections, recurso que falta entre las opciones y que también se puede invocar desde Composite.",
+    "explanation": "Composite permite incluir una subpetición PATCH a sObject Collections para actualizar hasta 200 registros. Ese recurso también se puede usar directamente, aunque falta entre las opciones. sObject Tree admite la misma cantidad para crear registros y aquí se pide actualizar los existentes.",
     "sourceTitle": "Actualización con sObject Collections",
-    "sourceUrl": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-composite-sobjects-collections-update.html"
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-composite-sobjects-collections-update.html",
+    "recommendedAnswer": "Composite",
+    "additionalSource": {
+      "title": "Subpeticiones admitidas por Composite",
+      "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-composite-composite-post.html"
+    }
   },
   "P012": {
     "status": "conditional",
@@ -121,9 +132,10 @@
   "P054": {
     "status": "questionable",
     "answer": "Named Credentials and Protected Custom Settings",
-    "explanation": "Named Credentials es apropiado para guardar la autenticación de las llamadas. La opción añade un Protected Custom Setting, cuya protección frente a la organización suscriptora requiere un paquete gestionado. El caso especifica paquetes no gestionados. Ninguna pareja propuesta satisface por completo ese requisito.",
+    "explanation": "Usaría Named Credentials y External Credentials para gestionar la autenticación. Todas las parejas incluyen ajustes o metadatos cuya protección frente a la organización suscriptora requiere un paquete gestionado. El enunciado especifica paquetes no gestionados.",
     "sourceTitle": "Protección de secretos según el tipo de paquete",
-    "sourceUrl": "https://trailhead.salesforce.com/content/learn/modules/secure-secrets-storage/protect-secrets-using-platform-features"
+    "sourceUrl": "https://trailhead.salesforce.com/content/learn/modules/secure-secrets-storage/protect-secrets-using-platform-features",
+    "recommendedAnswer": null
   },
   "P058": {
     "status": "conditional",
@@ -149,9 +161,10 @@
   "P070": {
     "status": "questionable",
     "answer": "Data Entry Point and Middleware should automatically retry requests.",
-    "explanation": "Reintentar desde el punto de entrada y el middleware ayuda a recuperar entregas fallidas. El caso describe escrituras simultáneas sobre el mismo pago. Coordinar la entrega y el procesamiento aborda mejor ese conflicto. El receptor debe reconocer el identificador del pago para impedir un segundo cargo.",
+    "explanation": "El error se produce cuando varias operaciones escriben a la vez sobre el mismo pago. El middleware puede ordenar las solicitudes por identificador de pago. Reintentaría solo los fallos transitorios, con esperas y un límite de intentos. El receptor debe reconocer el identificador para evitar un segundo cargo.",
     "sourceTitle": "Reintentos e idempotencia en pagos",
-    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-commercepayments-idempotency-guidelines.html"
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-commercepayments-idempotency-guidelines.html",
+    "recommendedAnswer": "Middleware should coordinate request delivery and payment processing."
   },
   "P074": {
     "status": "conditional",
@@ -170,9 +183,14 @@
   "P078": {
     "status": "questionable",
     "answer": "Configure named credentials in the source org.",
-    "explanation": "La credencial establece el destino y la autenticación entre las dos organizaciones. Para que el Lead aparezca en la segunda antes de 30 minutos, hace falta además una automatización que lo envíe. Entre las opciones, Composite REST sí permite crear el registro cuando se invoca.",
-    "sourceTitle": "Qué configura una Named Credential",
-    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-callouts-named-credentials.html"
+    "explanation": "Una automatización puede agrupar los Leads y crearlos en la organización de destino con Composite REST. Debe ejecutarse con margen para cumplir el plazo de 30 minutos. La Named Credential que marca Daypo configura el destino y la autenticación, pero por sí sola no envía ningún registro.",
+    "sourceTitle": "Creación de registros con sObject Collections",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-composite-sobjects-collections-create.html",
+    "recommendedAnswer": "Use the Composite REST API to aggregate multiple leads in a single call.",
+    "additionalSource": {
+      "title": "Subpeticiones admitidas por Composite",
+      "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-composite-composite-post.html"
+    }
   },
   "P081": {
     "status": "conditional",
@@ -219,15 +237,21 @@
   "P099": {
     "status": "questionable",
     "answer": "Create a platform event in Salesforce via Remote Call-In and use the empAPI in the Lightning UI to serve 3,000 concurrent users when responses are received by Mule.",
-    "explanation": "El evento permite entregar el resultado cuando termina la consulta, pero cada usuario de empAPI consume una conexión. Los 3.000 usuarios exceden las asignaciones estándar. La otra propuesta de usar Continuation tampoco amplía el corte de 9 segundos del gateway. Ninguna opción cubre todas las restricciones descritas.",
+    "explanation": "Haría que el ESB devolviera un identificador antes de 9 segundos y consultaría el resultado después. Las opciones de llamada directa y Continuation siguen sujetas al corte del gateway. La opción de Daypo requiere 3.000 conexiones empAPI simultáneas, por encima del máximo estándar de 2.000 incluso en Unlimited.",
     "sourceTitle": "Conexiones simultáneas de Platform Events",
-    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-limits-common.html"
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-limits-common.html",
+    "recommendedAnswer": null,
+    "additionalSource": {
+      "title": "Cómo funciona Continuation",
+      "url": "https://developer.salesforce.com/docs/platform/lwc/guide/apex-continuations.html"
+    }
   },
   "P101": {
     "status": "questionable",
     "answer": "Encrypt the data using the most current key.",
-    "explanation": "Cifrar con la clave vigente es una buena práctica al aplicar el cifrado o al rotar claves. La pregunta pide una acción previa a implantar Shield. En esa fase se revisan los campos, el impacto y la configuración. Ninguna de las opciones describe bien esa preparación.",
+    "explanation": "Antes de implantar Shield identificaría los datos sensibles, revisaría los campos y las funciones afectadas y probaría el cifrado en un entorno de pruebas. Si hubiera que marcar una opción, elegiría la de Daypo por ser una buena práctica de cifrado. Usar la clave vigente corresponde a la implantación o a la rotación de claves, y la pregunta pide una acción previa.",
     "sourceTitle": "Prácticas recomendadas de Shield Platform Encryption",
-    "sourceUrl": "https://help.salesforce.com/s/articleView?id=sf.security_pe_best_practices.htm&language=en_us&release=246.7.0&type=5"
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=sf.security_pe_best_practices.htm&language=en_US&type=5",
+    "recommendedAnswer": null
   }
 }
