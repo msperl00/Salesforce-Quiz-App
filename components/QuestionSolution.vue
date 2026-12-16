@@ -43,9 +43,10 @@ const review = computed(() => daypoReview(props.question, daypo.value))
     <div v-if="review" class="banner review-notice" :class="review.status">
       <strong class="review-heading">{{ t(review.status === 'questionable' ? 'Clave Daypo cuestionable' : 'Respuesta con matices') }}</strong>
       <p class="review-key"><strong>{{ t('Puntúa según Daypo') }}</strong> · {{ daypo.letters }}) {{ daypo.answers[0] }}</p>
-      <div v-if="review.status === 'questionable'" class="technical-choice" lang="es">
+      <div class="technical-choice" lang="es">
         <strong>Recomendación basada en la documentación de Salesforce</strong>
-        <p v-if="review.recommendedAnswer"><b v-if="review.recommendedLetter">{{ review.recommendedLetter }}) </b>{{ review.recommendedAnswer }}</p>
+        <p v-if="review.recommendedAnswer === review.answer">También elegiría la opción <b>{{ daypo.letters }}</b> de Daypo.</p>
+        <p v-else-if="review.recommendedAnswer"><b v-if="review.recommendedLetter">{{ review.recommendedLetter }}) </b>{{ review.recommendedAnswer }}</p>
         <p v-else>Ninguna opción cubre todo el requisito.</p>
       </div>
       <p lang="es">{{ review.explanation }}</p>

@@ -105,3 +105,18 @@ test('a Daypo review follows the scored answer across set orderings and excludes
   assert.equal(review({ ...copy, answers: [{ ...tree, text: 'Different key' }, batch] }), null)
   assert.equal(review({ ...copy, note: 'Clave Daypo: A.' }), null)
 })
+
+test('conditional recommendations follow reordered options without changing the Daypo score', () => {
+  const identity = { id: 1, text: 'Configure Identity Type for OData connection.', isCorrect: false }
+  const csrf = { id: 2, text: 'Configure CSRF Protection for OData connection.', isCorrect: true }
+  for (const answers of [[identity, csrf], [csrf, identity]]) {
+    const letter = answers[0] === csrf ? 'A' : 'B'
+    const question = { answers, note: `Referencia Daypo: P096\nClave Daypo: ${letter}.` }
+    const review = daypoReview(question, daypoSolution(question))
+    assert.equal(review.status, 'conditional')
+    assert.equal(review.recommendedLetter, letter === 'A' ? 'B' : 'A')
+    assert.equal(review.recommendedAnswer, identity.text)
+    assert.equal(evaluateSelection(question, [identity.id]), 'incorrect')
+    assert.equal(evaluateSelection(question, [csrf.id]), 'correct')
+  }
+})
