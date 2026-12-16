@@ -1,4 +1,13 @@
+import reviews from '../content/integration-architect/daypo-clarifications.json' with { type: 'json' }
+
 export const daypoClarificationMarker = '\n\nAclaración técnica (no cambia la clave Daypo):\n'
+
+export function daypoReview(question, solution) {
+  if (!solution?.consistent || solution.answers.length !== 1) return null
+  const ref = question.note.match(/^(?:Origen: Daypo · |Referencia Daypo: )(P\d{3})$/m)?.[1]
+  const review = reviews[ref]
+  return review && review.answer === solution.answers[0] ? review : null
+}
 
 export function daypoSolution(question) {
   const reference = question?.note?.match(/^Clave Daypo: ([A-Z](?:, [A-Z])*)\./m)

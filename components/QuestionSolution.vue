@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { Question } from '~/types/quiz'
 import { pdfSolution } from '~/utils/pdf-solution.mjs'
-import { daypoSolution } from '~/utils/daypo-solution.mjs'
+import { daypoReview, daypoSolution } from '~/utils/daypo-solution.mjs'
 
 const props = withDefaults(defineProps<{ question: Question, compact?: boolean, showNote?: boolean }>(), { compact: false, showNote: true })
 const { t } = useLanguage()
 const source = computed(() => pdfSolution(props.question))
 const daypo = computed(() => daypoSolution(props.question))
+const review = computed(() => daypoReview(props.question, daypo.value))
 </script>
 
 <template>
@@ -39,11 +40,21 @@ const daypo = computed(() => daypoSolution(props.question))
     </details>
   </div>
   <div v-else-if="daypo?.consistent" class="stack">
-    <div class="banner success solution-text">
+    <div v-if="review" class="banner review-notice" :class="review.status">
+      <strong class="review-heading">{{ t(review.status === 'questionable' ? 'Clave Daypo cuestionable' : 'Respuesta con matices') }}</strong>
+      <p class="review-key"><strong>{{ t('Puntúa según Daypo') }}</strong> · {{ daypo.letters }}) {{ daypo.answers[0] }}</p>
+      <p lang="es">{{ review.explanation }}</p>
+      <a :href="review.sourceUrl" target="_blank" rel="noopener noreferrer" lang="es">{{ review.sourceTitle }}</a>
+    </div>
+    <div v-else class="banner success solution-text">
       <strong>{{ t('Respuesta según Daypo:') }}</strong>
       <p>{{ daypo.letters }}) {{ daypo.answers.join(' · ') }}</p>
       <p v-if="daypo.original">{{ daypo.original }}</p>
     </div>
+    <details v-if="review && daypo.original" :key="`original-${question.id}`" class="pdf-source-details">
+      <summary>{{ t('Explicación original de Daypo') }}</summary>
+      <p class="solution-text" lang="es">{{ daypo.original }}</p>
+    </details>
     <details v-if="daypo.clarification" :key="question.id" class="pdf-source-details">
       <summary>{{ t('Aclaración técnica (no cambia la clave Daypo)') }}</summary>
       <p class="solution-text" style="margin-top: .75rem;">{{ daypo.clarification }}</p>
@@ -60,3 +71,21 @@ const daypo = computed(() => daypoSolution(props.question))
     </div>
   </div>
 </template>
+
+<style scoped>
+.review-notice {
+  display: grid;
+  gap: .65rem;
+  border-inline-start-width: 5px;
+}
+.review-notice.questionable {
+  background: #fff1eb;
+  border-color: #ac4b2b;
+}
+.review-notice.conditional {
+  background: #fff8df;
+  border-color: #8c6915;
+}
+.review-notice p { margin: 0; }
+.review-notice a { width: fit-content; text-decoration: underline; }
+</style>

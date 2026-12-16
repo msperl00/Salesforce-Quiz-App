@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { answerBadge, answerFeedback, pdfSolution } from '../utils/pdf-solution.mjs'
 import { allowsMultipleAnswers, evaluateSelection } from '../utils/exam-session.mjs'
-import { daypoClarificationMarker, daypoSolution } from '../utils/daypo-solution.mjs'
+import { daypoClarificationMarker, daypoReview, daypoSolution } from '../utils/daypo-solution.mjs'
 
 function question(number = 97, letter = 'b', key = 'Malting') {
   const index = letter.charCodeAt(0) - 97
@@ -85,4 +85,19 @@ test('Daypo explanations are separate from the source key and preserve multiple 
   assert.equal(evaluateSelection(value, [1, 3]), 'correct')
   assert.equal(answerFeedback(value, true), 'Respuesta correcta según Daypo.')
   assert.equal(daypoSolution({ ...value, note: 'Clave Daypo: A.' }).consistent, false)
+})
+
+test('a Daypo review follows the scored answer across set orderings and excludes different variants', () => {
+  const tree = { id: 8, text: 'SObject Tree', isCorrect: true }
+  const batch = { id: 9, text: 'Batch', isCorrect: false }
+  const original = { note: 'Origen: Daypo · P008\nClave Daypo: B.', answers: [batch, tree] }
+  const copy = { note: 'Referencia Daypo: P008\nClave Daypo: A.', answers: [tree, batch] }
+  const review = q => daypoReview(q, daypoSolution(q))
+  assert.equal(review(original)?.status, 'questionable')
+  assert.deepEqual(review(copy), review(original))
+  assert.equal(evaluateSelection(copy, [tree.id]), 'correct')
+  assert.equal(evaluateSelection(copy, [batch.id]), 'incorrect')
+  assert.equal(review({ ...copy, answers: original.answers }), null)
+  assert.equal(review({ ...copy, answers: [{ ...tree, text: 'Different key' }, batch] }), null)
+  assert.equal(review({ ...copy, note: 'Clave Daypo: A.' }), null)
 })

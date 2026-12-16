@@ -1,0 +1,233 @@
+{
+  "P002": {
+    "status": "questionable",
+    "answer": "Create a platform event in Salesforce via Remote Call-In and use the empAPI in the Lightning UI to serve 3,000 concurrent users when responses are received by Mule.",
+    "explanation": "Recibir el resultado por evento permite al agente seguir trabajando mientras se consulta la elegibilidad. El problema son los 3.000 agentes. Cada usuario de empAPI consume una conexión y las asignaciones estándar son de 1.000 o 2.000, según la edición. Consultar el estado por identificador sería viable si el ESB devuelve ese identificador antes del corte de 9 segundos.",
+    "sourceTitle": "Conexiones simultáneas de Platform Events",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-limits-common.html"
+  },
+  "P003": {
+    "status": "conditional",
+    "answer": "Call the Salesforce REST API to insert the lead into the target system.",
+    "explanation": "Una llamada REST al sistema de destino puede crear el Lead dentro de los 30 minutos. Composite también puede crearlo y permite agrupar varios. Para saber cuál exige menos desarrollo haría falta conocer el volumen y la automatización que ya existe.",
+    "sourceTitle": "Creación de registros con las API de Salesforce",
+    "sourceUrl": "https://developer.salesforce.com/blogs/2024/04/accessing-object-data-with-salesforce-platform-apis"
+  },
+  "P007": {
+    "status": "questionable",
+    "answer": "The mobile device makes a REST API inbound call.",
+    "explanation": "Una llamada REST entrante va en la dirección adecuada para guardar las coordenadas del móvil. El obstáculo es el permiso del usuario. La API estándar respeta el campo de solo lectura y rechazará la escritura. Hace falta una operación autorizada específicamente para actualizar la ubicación.",
+    "sourceTitle": "Permisos en Apex REST",
+    "sourceUrl": "https://developer.salesforce.com/blogs/2026/06/the-salesforce-developers-guide-to-the-summer-26-release"
+  },
+  "P008": {
+    "status": "questionable",
+    "answer": "SObject Tree",
+    "explanation": "La cifra de 200 registros encaja con sObject Tree, pero ese recurso sirve para crear registros. El enunciado pide actualizar registros existentes. Para eso se usa PATCH con sObject Collections, recurso que falta entre las opciones y que también se puede invocar desde Composite.",
+    "sourceTitle": "Actualización con sObject Collections",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-composite-sobjects-collections-update.html"
+  },
+  "P012": {
+    "status": "conditional",
+    "answer": "Remote Site Settings and Named Credentials",
+    "explanation": "Una Named Credential permite cambiar la dirección del servicio de divisas sin editar el código que la referencia. Remote Site Settings permite autorizar destinos. Si la llamada usa el endpoint definido en la Named Credential, Salesforce permite omitir ese segundo ajuste.",
+    "sourceTitle": "Endpoints con Named Credentials",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-callouts-named-credentials.html"
+  },
+  "P014": {
+    "status": "conditional",
+    "answer": "Enforce SSL/TLS Mutual Authentication.",
+    "explanation": "Exigir autenticación mutua comprueba el certificado del cliente además del certificado del servidor. El ajuste citado se aplica a clientes de API entrante. El enunciado habla de un portal y deja sin precisar si se refiere a esas llamadas o al acceso de los usuarios desde el navegador.",
+    "sourceTitle": "Autenticación mutua de clientes de API",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=sf.security_keys_uploading_mutual_auth_cert_api.htm&language=en_US&type=5"
+  },
+  "P024": {
+    "status": "conditional",
+    "answer": "Use Remote Process Invocation Fire and Forget pattern on insert on the Order object using Flow Builder.",
+    "explanation": "Un flujo activado al crear el pedido permite iniciar el envío sin hacer esperar al usuario. Si el contrato exige llegar al endpoint REST del ERP, hace falta una acción HTTP en un contexto adecuado. Si el flujo publica un evento, el middleware debe consumirlo y hacer la llamada.",
+    "sourceTitle": "Llamadas HTTP desde Flow",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=platform.flow_http_callout.htm&language=en_US&type=5"
+  },
+  "P028": {
+    "status": "conditional",
+    "answer": "Use Salesforce external object and OData connector.",
+    "explanation": "Un objeto externo OData con escritura permite crear pedidos y consultar su estado en el sistema de origen. La duda surge en los informes mensuales. Salesforce recupera hasta 20.000 registros del objeto principal por informe y el caso genera unos 15.000 pedidos por turno. El total mensual requiere agregación en origen o una copia sincronizada para informes.",
+    "sourceTitle": "Informes sobre objetos externos",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=platform.platform_connect_considerations_reports.htm&language=en_US&type=5"
+  },
+  "P033": {
+    "status": "conditional",
+    "answer": "Due to high volume of records, the external system will need to use a BULK API Rest endpoint to connect to Salesforce.",
+    "explanation": "Bulk Query permite que un cliente extraiga de Salesforce los dos millones de registros diarios y los cargue en el sistema interno. El enunciado pide que Salesforce envíe los datos. Si importa quién inicia la transferencia, hay que especificar qué proceso inicia la extracción y entrega el resultado.",
+    "sourceTitle": "Extracción de grandes volúmenes",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/salesforce-large-data-volumes-bp/guide/ldv-deployments-best-practices-api-extracting-data.html"
+  },
+  "P034": {
+    "status": "conditional",
+    "answer": "Payment System should process a payment request only once.",
+    "explanation": "Usar el identificador de la petición para procesar cada pago una vez evita cargos duplicados al reintentar. El error descrito también puede ocurrir cuando dos operaciones legítimas actualizan el mismo registro a la vez. Para ese problema se necesita coordinar las escrituras y reintentar de manera controlada.",
+    "sourceTitle": "Idempotencia en pagos",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-commercepayments-idempotency-guidelines.html"
+  },
+  "P038": {
+    "status": "conditional",
+    "answer": "Connect REST API",
+    "explanation": "Connect REST API da acceso al contenido de Chatter, incluido el mensaje que contiene la etiqueta. Para publicarlo en la red social, la integración también debe detectar el mensaje, autenticarse en el destino y enviarlo. La API de Chatter cubre la parte de Salesforce.",
+    "sourceTitle": "Acceso a Chatter con Connect REST API",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/connect-rest-api/guide/intro_what_is_chatter_connect"
+  },
+  "P041": {
+    "status": "conditional",
+    "answer": "Inbound integration requirements, then identify frequency",
+    "explanation": "La baja nace en RR. HH., por lo que estudiar cómo entra el aviso en Salesforce y con qué frecuencia tiene sentido. Para garantizar cuándo se bloquea el acceso, también hay que acordar el plazo de revocación y el tratamiento de las sesiones abiertas. La opción sobre requisitos de acceso y restricciones también es defendible.",
+    "sourceTitle": "Desactivación y bloqueo de usuarios",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=platform.deactivating_users.htm&language=en_US&type=5"
+  },
+  "P042": {
+    "status": "conditional",
+    "answer": "Create an authentication provider in the package and set the consumer key and consumer secret of the connected app in the central org.",
+    "explanation": "El proveedor de autenticación permite que el paquete inicie el flujo OAuth hacia la organización central. Para que las llamadas usen la cuenta de integración prevista también hacen falta el registro de la aplicación cliente y la autorización posterior a la instalación. Las credenciales sensibles requieren configuración protegida.",
+    "sourceTitle": "Credenciales en paquetes",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/named-credentials/guide/nc-package-credentials.html"
+  },
+  "P044": {
+    "status": "conditional",
+    "answer": "The platform events are published immediately before the Apex transaction completes.",
+    "explanation": "Con Publish Immediately, Salesforce puede publicar el evento antes de que termine la transacción. Con Publish After Commit, espera a que se confirmen los cambios. El enunciado omite ese ajuste, así que ambos momentos son posibles.",
+    "sourceTitle": "Comportamiento de publicación de eventos",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-define-ui.html"
+  },
+  "P045": {
+    "status": "conditional",
+    "answer": "Create a custom object to store the file location URL; when a community user clicks on the file URL, redirect the user to the on-premise system file location.",
+    "explanation": "Enlazar al archivo de 2,5 GB aprovecha el repositorio al que ya acceden las dos partes. El límite de carga depende del canal. Lightning Experience admite hasta 10 GB por defecto, mientras que Chatter, Salesforce Classic y los sitios LWR de Experience Cloud tienen un límite de 2 GB. El tamaño por sí solo no decide la solución.",
+    "sourceTitle": "Límites de carga de archivos",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=collab_files_uploading.htm&language=en_US&type=5"
+  },
+  "P048": {
+    "status": "conditional",
+    "answer": "Both Platform Events and Outbound Messaging are highly scalable. However, unlike Outbound Messaging, only Platform Events have Event Delivery and Event Publishing limits to be considered.",
+    "explanation": "Al estimar la capacidad de Platform Events importan los cupos de publicación, entrega y suscripción. Si cada uno de los 3.000 usuarios abre una suscripción empAPI, se superan las asignaciones estándar. Outbound Messaging también impone condiciones de entrega y reintento que deben evaluarse.",
+    "sourceTitle": "Límites de publicación y suscripción",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-limits-common.html"
+  },
+  "P052": {
+    "status": "conditional",
+    "answer": "Consider a third-party single sign-on (SSO) solution supporting all user authentication including customer and partner.",
+    "explanation": "Un proveedor de identidad compartido puede coordinar el acceso de empleados, clientes y socios que hoy se autentican de formas distintas. El requisito justifica evaluar la federación. Para concluir que hace falta contratar un proveedor externo habría que conocer las capacidades de identidad ya disponibles.",
+    "sourceTitle": "Federación con OpenID Connect",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=sso_provider_openid_connect.htm&language=en_US&type=0"
+  },
+  "P054": {
+    "status": "questionable",
+    "answer": "Named Credentials and Protected Custom Settings",
+    "explanation": "Named Credentials es apropiado para guardar la autenticación de las llamadas. La opción añade un Protected Custom Setting, cuya protección frente a la organización suscriptora requiere un paquete gestionado. El caso especifica paquetes no gestionados. Ninguna pareja propuesta satisface por completo ese requisito.",
+    "sourceTitle": "Protección de secretos según el tipo de paquete",
+    "sourceUrl": "https://trailhead.salesforce.com/content/learn/modules/secure-secrets-storage/protect-secrets-using-platform-features"
+  },
+  "P058": {
+    "status": "conditional",
+    "answer": "Case Trigger after Insert, after update to publish the platform event",
+    "explanation": "El trigger puede emitir un evento al crear el caso y otro cuando cambia de estado. Para que capture también los clics sobre autorizar un cambio o iniciar un reembolso, esas acciones deben actualizar el caso. Si solo ejecutan una acción de interfaz, el evento debe emitirse desde esa acción.",
+    "sourceTitle": "Publicación de eventos de plataforma",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-define-ui.html"
+  },
+  "P061": {
+    "status": "conditional",
+    "answer": "Implement an API Gateway that all systems of engagement must interface with first.",
+    "explanation": "Un gateway común puede aplicar las políticas de seguridad a todas las aplicaciones consumidoras. La adaptación del formato también puede recaer en las API de la primera capa, según el diseño. El enunciado deja abierta esa distribución de responsabilidades.",
+    "sourceTitle": "Políticas de un API Gateway",
+    "sourceUrl": "https://docs.mulesoft.com/api-manager/latest/manage-policies-overview"
+  },
+  "P068": {
+    "status": "conditional",
+    "answer": "Handle integration errors in the middleware in case the verification process is down, then the middleware should retry processing the request multiple times.",
+    "explanation": "El middleware puede reintentar una consulta de crédito que falla temporalmente. El agente además necesita saber el resultado. Los reintentos deben tener un límite y, al agotarse, la integración debe devolver un error que la interfaz pueda mostrar.",
+    "sourceTitle": "Gestión de errores de integración",
+    "sourceUrl": "https://architect.salesforce.com/docs/architect/fundamentals/guide/integration-patterns"
+  },
+  "P070": {
+    "status": "questionable",
+    "answer": "Data Entry Point and Middleware should automatically retry requests.",
+    "explanation": "Reintentar desde el punto de entrada y el middleware ayuda a recuperar entregas fallidas. El caso describe escrituras simultáneas sobre el mismo pago. Coordinar la entrega y el procesamiento aborda mejor ese conflicto. El receptor debe reconocer el identificador del pago para impedir un segundo cargo.",
+    "sourceTitle": "Reintentos e idempotencia en pagos",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-commercepayments-idempotency-guidelines.html"
+  },
+  "P074": {
+    "status": "conditional",
+    "answer": "Remote Process Invocation Fire and Forget",
+    "explanation": "Fire and Forget permite aceptar un pico de solicitudes sin esperar a que el sistema de reservas las procese. Esto encaja si el asistente puede recibir la confirmación después. El sistema que controla el aforo debe comprobar la disponibilidad antes de confirmar la plaza.",
+    "sourceTitle": "Integración asíncrona con Fire and Forget",
+    "sourceUrl": "https://architect.salesforce.com/docs/architect/fundamentals/guide/integration-patterns"
+  },
+  "P077": {
+    "status": "conditional",
+    "answer": "Salesforce B2C Commerce to Service Cloud Connector",
+    "explanation": "El conector de Commerce con Service Cloud responde al objetivo de mostrar al agente el historial de pedidos. Salesforce también documenta esa experiencia mediante Order Management. La disponibilidad del conector y el trabajo de instalación dependen de la versión, las licencias y el soporte del entorno.",
+    "sourceTitle": "Historial de pedidos en Service Cloud",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=commerce.om_order_management_and_service_cloud.htm&language=en_US&type=5"
+  },
+  "P078": {
+    "status": "questionable",
+    "answer": "Configure named credentials in the source org.",
+    "explanation": "La credencial establece el destino y la autenticación entre las dos organizaciones. Para que el Lead aparezca en la segunda antes de 30 minutos, hace falta además una automatización que lo envíe. Entre las opciones, Composite REST sí permite crear el registro cuando se invoca.",
+    "sourceTitle": "Qué configura una Named Credential",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-callouts-named-credentials.html"
+  },
+  "P081": {
+    "status": "conditional",
+    "answer": "Can the fulfillment system implement a contract-first Outbound Messaging interface?",
+    "explanation": "Si se elige Outbound Messaging, el sistema de pedidos debe poder implementar el contrato SOAP de Salesforce. El caso solo dice que el usuario puede continuar sin esperar confirmación. También es pertinente preguntar qué demora se admite antes de elegir el mecanismo.",
+    "sourceTitle": "Contrato SOAP de Outbound Messaging",
+    "sourceUrl": "https://developer.salesforce.com/docs/atlas.en-us.api.meta/object_ref/sforce_api_om_outboundmessaging_notifications.htm"
+  },
+  "P085": {
+    "status": "conditional",
+    "answer": "Create a connected app in the central org and add the callback URL for each org in the package it is installed in to redirect after a successful authentication.",
+    "explanation": "Registrar la aplicación y sus direcciones de retorno en la organización central permite completar el flujo OAuth. También se necesita autorizar la cuenta de integración. Desde Spring ’26 Salesforce restringe la creación de nuevas Connected Apps y recomienda External Client Apps para nuevas integraciones.",
+    "sourceTitle": "Aplicaciones cliente y OAuth",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/pkg1-dev/guide/connected-apps.html"
+  },
+  "P086": {
+    "status": "conditional",
+    "answer": "Build a Lightning component that makes a synchronous Apex REST callout to the OMS when a button is clicked.",
+    "explanation": "El botón permite que el usuario inicie la llamada al sistema de pedidos y espere la respuesta. Si el requisito abarca cualquier cambio a Closed Won, también puede producirse por API o automatización. En esos casos nadie pulsa el botón y la opción deja pedidos sin enviar.",
+    "sourceTitle": "Llamadas síncronas desde la interfaz",
+    "sourceUrl": "https://architect.salesforce.com/docs/architect/fundamentals/guide/integration-patterns"
+  },
+  "P087": {
+    "status": "conditional",
+    "answer": "Trigger invokes Queueable Apex method, with custom error handling process",
+    "explanation": "Un trigger puede encolar el envío y Queueable permite gestionar errores y reintentos. Si la factura se crea y se pierde la respuesta, el siguiente intento podría crear otra. Para facturar una sola vez, el receptor debe reconocer el identificador del pedido y deduplicar la operación de forma atómica.",
+    "sourceTitle": "Cómo evitar efectos duplicados",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-commercepayments-idempotency-guidelines.html"
+  },
+  "P094": {
+    "status": "conditional",
+    "answer": "Use Lightning Flow to create a platform event, selecting the record type as the platform event name on insert of record.",
+    "explanation": "Crear un registro del tipo de Platform Event desde Flow publica el evento al dar de alta el pedido. Llegar al endpoint REST del ERP requiere además un suscriptor que reciba ese evento y llame al ERP. Si Salesforce debe iniciar directamente la llamada HTTP, hace falta configurar esa acción en el flujo.",
+    "sourceTitle": "Acciones HTTP y External Services en Flow",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=platform.flow_http_callout.htm&language=en_US&type=5"
+  },
+  "P096": {
+    "status": "conditional",
+    "answer": "Configure CSRF Protection for OData connection.",
+    "explanation": "La protección CSRF tiene sentido para escrituras cuando el servicio OData exige un token. El enunciado solo pide asegurar solicitudes procedentes de Salesforce y omite ese requisito. Si la cuestión es con qué identidad se conecta, Identity Type y el protocolo de autenticación son más pertinentes.",
+    "sourceTitle": "Seguridad de las conexiones OData",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=sf.platform_connect_add_external_data_source.htm&language=en_US&type=5"
+  },
+  "P099": {
+    "status": "questionable",
+    "answer": "Create a platform event in Salesforce via Remote Call-In and use the empAPI in the Lightning UI to serve 3,000 concurrent users when responses are received by Mule.",
+    "explanation": "El evento permite entregar el resultado cuando termina la consulta, pero cada usuario de empAPI consume una conexión. Los 3.000 usuarios exceden las asignaciones estándar. La otra propuesta de usar Continuation tampoco amplía el corte de 9 segundos del gateway. Ninguna opción cubre todas las restricciones descritas.",
+    "sourceTitle": "Conexiones simultáneas de Platform Events",
+    "sourceUrl": "https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-limits-common.html"
+  },
+  "P101": {
+    "status": "questionable",
+    "answer": "Encrypt the data using the most current key.",
+    "explanation": "Cifrar con la clave vigente es una buena práctica al aplicar el cifrado o al rotar claves. La pregunta pide una acción previa a implantar Shield. En esa fase se revisan los campos, el impacto y la configuración. Ninguna de las opciones describe bien esa preparación.",
+    "sourceTitle": "Prácticas recomendadas de Shield Platform Encryption",
+    "sourceUrl": "https://help.salesforce.com/s/articleView?id=sf.security_pe_best_practices.htm&language=en_us&release=246.7.0&type=5"
+  }
+}
